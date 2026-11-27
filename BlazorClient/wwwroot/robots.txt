@@ -1,0 +1,19 @@
+# robots.txt для https://rateitall.ru
+# Карта сайта генерируется API: https://rateitall.ru/sitemap.xml
+
+User-agent: *
+Allow: /
+
+# Служебные разделы: админка, авторизация, JSON API, websocket-чат.
+Disallow: /admin
+Disallow: /auth
+Disallow: /api/
+Disallow: /chathub
+Disallow: /chat/
+Disallow: /search
+
+# Формы редактирования и удаления отзывов: дубликаты страниц отзывов.
+Disallow: /games/reviews/
+Disallow: /movies/reviews/
+
+Sitemap: https://rateitall.ru/sitemap.xml
