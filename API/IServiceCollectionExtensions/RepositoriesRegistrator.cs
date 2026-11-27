@@ -75,6 +75,8 @@ public static class RepositoriesRegistrator
 
         services.AddScoped<NewsRepository>(instance => new NewsRepository(metarankingsConnectionString));
 
+        services.AddScoped<SitemapRepository>(instance => new SitemapRepository(metarankingsConnectionString));
+
         services.AddScoped<GamesWaitingsRepository>(instance => new GamesWaitingsRepository(metarankingsConnectionString));
 
         services.AddScoped<MoviesWaitingsRepository>(instance => new MoviesWaitingsRepository(metarankingsConnectionString));
