@@ -9,12 +9,17 @@ namespace API.Controllers;
 /// жанров, платформ, издателей, разработчиков, коллекций, новостей и отзывов.
 /// Если URL больше лимита sitemaps.org (50 000), возвращается sitemap-index
 /// со ссылками на /sitemap-1.xml, /sitemap-2.xml и т.д.
+/// Ответ кэшируется output-кэшем на сутки (политика <see cref="CachePolicies.Sitemap"/>).
 /// </summary>
 [ApiController]
+[OutputCache(PolicyName = CachePolicies.Sitemap)]
 public sealed class SitemapController : ControllerBase
 {
     private const int MaxUrlsPerSitemap = 45_000;
-    private const int CacheSeconds = 3600;
+
+    // Сутки: столько же, сколько живёт запись в output-кэше, чтобы браузер и CDN
+    // не перезапрашивали карту чаще, чем она пересобирается.
+    private const int CacheSeconds = 86_400;
     private const string XmlContentType = "application/xml; charset=utf-8";
 
     private readonly SitemapRepository _sitemapRepository;

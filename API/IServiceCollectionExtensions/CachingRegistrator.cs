@@ -8,6 +8,10 @@ public static class CachingRegistrator
 {
     private static readonly TimeSpan PublicReadExpiration = TimeSpan.FromMinutes(10);
 
+    // Карта сайта собирается из тысяч строк, поэтому отдаётся из кэша сутки:
+    // поисковики перечитывают sitemap.xml в среднем раз в день, чаще пересобирать незачем.
+    private static readonly TimeSpan SitemapExpiration = TimeSpan.FromDays(1);
+
     private const string RedisInstanceName = "metarankings:";
 
     /// <summary>
@@ -19,6 +23,7 @@ public static class CachingRegistrator
         _ = services.AddOutputCache(options =>
         {
             options.AddPolicy(CachePolicies.PublicRead, new PublicReadCachePolicy(PublicReadExpiration));
+            options.AddPolicy(CachePolicies.Sitemap, new PublicReadCachePolicy(SitemapExpiration));
         });
 
         string? redisConnectionString = configuration.GetConnectionString("RedisConnection");
