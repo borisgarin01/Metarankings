@@ -1,5 +1,8 @@
-﻿@inherits LayoutComponentBase
+@inherits LayoutComponentBase
 @using BlazorClient.Components.PagesComponents.Common
+@inject NavigationManager Navigation
+@inject IJSRuntime JS
+@implements IAsyncDisposable
 
 <!-- Хедер -->
 <Headerer />
@@ -16,3 +19,70 @@
 
 <!-- Кнопка "Наверх" -->
 <ToTopButton />
+
+@code {
+    /// <summary>
+    /// Счётчик Яндекс.Метрики. Код в index.html инициализирует счётчик и считает только
+    /// страницу входа: Blazor подменяет содержимое без перезагрузки документа, поэтому
+    /// о внутренних переходах Метрика не узнаёт. Виртуальные просмотры отправляются
+    /// отсюда через ym('hit') на каждое изменение адреса.
+    /// </summary>
+    private const int MetrikaCounterId = 114728998;
+
+    private IJSObjectReference? _metrika;
+
+    protected override void OnInitialized() => Navigation.LocationChanged += OnLocationChanged;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+            return;
+
+        try
+        {
+            _metrika = await JS.InvokeAsync<IJSObjectReference>("import", "./js/metrika.js");
+        }
+        catch (JSDisconnectedException)
+        {
+            // Страница уже выгружается — отправлять просмотры некуда.
+        }
+    }
+
+    private async void OnLocationChanged(object? sender, LocationChangedEventArgs e)
+    {
+        if (_metrika is null)
+            return;
+
+        // Служебные разделы в статистику не попадают.
+        if (!MetrikaRouteFilter.IsTrackable(e.Location))
+            return;
+
+        try
+        {
+            // Адрес абсолютный — модуль сам оставит от него путь без хоста и хеша.
+            await _metrika.InvokeVoidAsync("trackView", e.Location, MetrikaCounterId);
+        }
+        catch (Exception)
+        {
+            // Статистика не должна ломать навигацию: модуль мог быть освобождён,
+            // а страница — выгружена. На работу приложения ошибка не влияет.
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        Navigation.LocationChanged -= OnLocationChanged;
+
+        if (_metrika is null)
+            return;
+
+        try
+        {
+            await _metrika.DisposeAsync();
+        }
+        catch (JSDisconnectedException)
+        {
+            // Страница уже выгружается.
+        }
+    }
+}
