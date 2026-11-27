@@ -12,3 +12,7 @@ roles:
 collections:
   - name: community.docker
   - name: ansible.posix
+  # snap module (used by borisgarin01.certbot install-with-snap.yml).
+  # 10.x is the last line supporting ansible-core 2.17 (workflow pins 2.17.*).
+  - name: community.general
+    version: ">=10.0.0,<11.0.0"
