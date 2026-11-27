@@ -299,10 +299,6 @@ internal class Program
 
         _ = app.MapControllers();
 
-        _ = app.MapGet("/test", () => Results.Ok("TEST"));
-
-        _ = app.MapControllers();
-
         _ = app.UseResponseCompression();
 
         _ = app.MapHub<ChatHub>("/chathub");
